@@ -19,8 +19,6 @@ h1{max-width:760px}
 .top-greeting,.brand-ar{direction:rtl}
 .noise{display:none!important}
 .floating-note,.cursor{animation:none!important}
-.snp-cursor-dot,.snp-cursor-ring{display:none!important}
-.project-card,.spotlight{transform:none!important;transform-style:flat!important;will-change:auto!important}
 html{scroll-behavior:smooth}
 @media(max-width:950px){.hero-stage{min-height:390px}}
 @media(max-width:650px){.hero-stage{min-height:340px}.profile-card{width:min(350px,100%)}.profile-image{max-height:430px}.hero-copy h1 .arabic-name{font-size:.52em}}
