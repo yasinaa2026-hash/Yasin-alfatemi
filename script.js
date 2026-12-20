@@ -49,6 +49,24 @@ function renderSpotlight(){
 }
 renderSpotlight();render();
 
+const ideaDraft=$('#ideaDraft'),ideaSave=$('#ideaSave'),ideaClear=$('#ideaClear'),ideaStatus=$('#ideaStatus');
+const IDEA_NOTE_KEY='yasin-invention-idea-v1';
+if(ideaDraft&&ideaSave&&ideaClear&&ideaStatus){
+  try{ideaDraft.value=localStorage.getItem(IDEA_NOTE_KEY)||'';}
+  catch{ideaStatus.textContent='Browser storage is unavailable; this note cannot be saved here.';}
+  ideaSave.addEventListener('click',()=>{
+    const value=ideaDraft.value.trim();
+    if(!value){ideaStatus.textContent='Write an idea before saving.';return;}
+    try{localStorage.setItem(IDEA_NOTE_KEY,value);ideaStatus.textContent='Saved in this browser on this device.';}
+    catch{ideaStatus.textContent='Could not save here. Browser storage may be disabled.';}
+  });
+  ideaClear.addEventListener('click',()=>{
+    ideaDraft.value='';
+    try{localStorage.removeItem(IDEA_NOTE_KEY);ideaStatus.textContent='Note cleared from this browser.';}
+    catch{ideaStatus.textContent='The text was cleared from the box, but browser storage could not be updated.';}
+  });
+}
+
 const dialog=$('#projectDialog'),dialogContent=$('#dialogContent');
 function openDetails(name){const r=repositories.find(x=>x.name===name);if(!r)return;dialogContent.innerHTML=`<div class="kicker">PROJECT</div><div class="dialog-title">${esc(r.name)}</div><p class="dialog-copy">${esc(r.desc)}</p><p class="dialog-copy"><strong>Category:</strong> ${esc(r.category)}<br><strong>Technologies:</strong> ${esc(r.tech.join(' · '))}</p><div class="contact-actions"><a class="btn primary" href="${repoUrl(r.name)}" target="_blank" rel="noreferrer">Open repository ↗</a>${r.live?`<a class="btn ghost" href="${r.live}" target="_blank" rel="noreferrer">Open live app ↗</a>`:`<span class="btn ghost disabled-btn" aria-disabled="true">Live app not configured</span>`}</div>`;dialog.showModal();}
 $('#dialogClose').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
@@ -74,7 +92,7 @@ function revealCards(){$$('.project-card').forEach(card=>{if(card.dataset.reveal
 
 const commandDialog=$('#commandDialog'),commandSearch=$('#commandSearch'),commandList=$('#commandList');
 const commands=[
-  ['Home','Go to the top','#home'],['Projects','Browse every GitHub project','#work'],['Lab','Open developer experiments','#lab'],['About','Learn about snp','#about'],['Contact','Go to contact','#contact'],['GitHub','Open Yasin on GitHub','https://github.com/yasinaa2026-hash'],['CodeTHD','Try CodeTHD live','https://yasinaa2026-hash.github.io/codethd/'],['CodeYau','Try CodeYau live','https://yasinaa2026-hash.github.io/codeyau/']
+  ['Home','Go to the top','#home'],['Projects','Browse every GitHub project','#work'],['Research','Explore the invention roadmap','#research'],['Lab','Open developer experiments','#lab'],['About','Learn about Yasin','#about'],['Contact','Go to contact','#contact'],['GitHub','Open Yasin on GitHub','https://github.com/yasinaa2026-hash'],['CodeTHD','Try CodeTHD live','https://yasinaa2026-hash.github.io/codethd/'],['CodeYau','Try CodeYau live','https://yasinaa2026-hash.github.io/codeyau/']
 ];
 function renderCommands(){const q=commandSearch.value.trim().toLowerCase();const list=commands.filter(c=>c[0].toLowerCase().includes(q)||c[1].toLowerCase().includes(q));commandList.innerHTML=list.map((c,i)=>`<button class="command-item" data-i="${i}" data-dest="${c[2]}"><span><b>${esc(c[0])}</b><br><small>${esc(c[1])}</small></span><small>↵</small></button>`).join('');$$('.command-item').forEach(btn=>btn.onclick=()=>runCommand(btn.dataset.dest));}
 function openCommandPalette(){commandSearch.value='';renderCommands();commandDialog.showModal();setTimeout(()=>commandSearch.focus(),30)}
