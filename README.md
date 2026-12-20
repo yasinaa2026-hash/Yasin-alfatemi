@@ -1,19 +1,23 @@
 # Yasin Alfatemi | ياسين الفاطمي
 
-A personal developer portfolio for Yasin Alfatemi.
+Personal portfolio and learning journal for Yasin Alfatemi.
 
-## Features
-- Updated illustrated profile portrait
-- Arabic greeting: اللهم صل وسلم على سيدنا محمد، والسلام عليكم
-- English-first portfolio with Arabic name and greeting
-- Responsive layout for desktop and mobile
-- Public GitHub project gallery with search and category filters
-- Project links, developer lab, and personal learning journey
-- Dark/light theme
-- Static blue background with no animated background or custom moving cursor
+## What the site includes
+- Responsive personal profile and project gallery
+- Links to selected GitHub repositories and live demos
+- Learning roadmap for programming, AI, electronics and science
+- Invention process: explore a problem, build a prototype, test and document
+- Small idea notebook saved only in the visitor's current browser
+- Dark/light theme and keyboard command palette
+- Arabic greeting and Arabic display name
+- Search-friendly page title, canonical URL and Person structured data
+
+## Accuracy and privacy
+The roadmap describes learning goals. It does not claim completed inventions, published research, medical results or professional credentials.
+The idea notebook uses browser local storage. Notes are not sent to a server by this feature. Visitors should not enter passwords or private personal information.
 
 ## Run locally
-Open `index.html` in a modern browser. The portfolio loads public GitHub repositories and includes a fallback project list.
+Open `index.html` in a modern browser.
 
 ## GitHub Pages
 https://yasinaa2026-hash.github.io/Yasin-alfatemi/
