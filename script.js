@@ -6,7 +6,6 @@ const repositories = [
   {name:'-12',category:'Experiments',desc:'A compact experimental repository and playground.',tech:['Web','Experiment']},
   {name:'-pronunciation',category:'Education',desc:'An English pronunciation learning project.',tech:['English','Learning']},
   {name:'Flashcards',category:'Education',desc:'A flashcard-based learning project.',tech:['Education','Web']},
-  {name:'html',category:'Websites',desc:'HTML practice, prototypes and web experiments.',tech:['HTML','CSS']},
   {name:'Learning-English',category:'Education',desc:'A browser-based English learning project.',tech:['English','Web'],live:'https://yasinaa2026-hash.github.io/Learning-English/'},
   {name:'calculator',category:'Tools',desc:'A simple interactive calculator project.',tech:['JavaScript','UI']},
   {name:'opencode',category:'Tools',desc:'A large open-source coding project in the account.',tech:['Code','Open Source']},
