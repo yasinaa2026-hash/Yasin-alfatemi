@@ -71,14 +71,84 @@ const dialog=$('#projectDialog'),dialogContent=$('#dialogContent');
 function openDetails(name){const r=repositories.find(x=>x.name===name);if(!r)return;dialogContent.innerHTML=`<div class="kicker">PROJECT</div><div class="dialog-title">${esc(r.name)}</div><p class="dialog-copy">${esc(r.desc)}</p><p class="dialog-copy"><strong>Category:</strong> ${esc(r.category)}<br><strong>Technologies:</strong> ${esc(r.tech.join(' · '))}</p><div class="contact-actions"><a class="btn primary" href="${repoUrl(r.name)}" target="_blank" rel="noreferrer">Open repository ↗</a>${r.live?`<a class="btn ghost" href="${r.live}" target="_blank" rel="noreferrer">Open live app ↗</a>`:`<span class="btn ghost disabled-btn" aria-disabled="true">Live app not configured</span>`}</div>`;dialog.showModal();}
 $('#dialogClose').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
 
-const body=document.body,saved=localStorage.getItem('snp-theme');if(saved==='light')body.classList.add('light');
-function syncTheme(){localStorage.setItem('snp-theme',body.classList.contains('light')?'light':'dark');$('#themeBtn').textContent=body.classList.contains('light')?'☀':'☾'}
-$('#themeBtn').onclick=()=>{body.classList.toggle('light');syncTheme()};syncTheme();
-const menuBtn=$('#menuBtn'),navLinks=$('#navLinks');menuBtn.onclick=()=>{const open=navLinks.classList.toggle('open');menuBtn.setAttribute('aria-expanded',open)};navLinks.querySelectorAll('a').forEach(a=>a.onclick=()=>navLinks.classList.remove('open'));
+const body=document.body;
+const themeButtons=[$('#themeBtn'),$('#themeBtnMobile')].filter(Boolean);
+let savedTheme=null;
+try{savedTheme=localStorage.getItem('snp-theme')}catch(error){savedTheme=null}
+if(savedTheme==='light')body.classList.add('light');
+
+function syncTheme(save=false){
+  const isLight=body.classList.contains('light');
+  const mode=isLight?'light':'dark';
+  themeButtons.forEach(button=>{
+    button.textContent=isLight?'☀':'☾';
+    button.setAttribute('aria-label',isLight?'Switch to dark mode':'Switch to light mode');
+    button.title=isLight?'Switch to dark mode':'Switch to light mode';
+  });
+  const themeMeta=document.querySelector('meta[name="theme-color"]');
+  if(themeMeta)themeMeta.setAttribute('content',isLight?'#f4f6fa':'#07182e');
+  if(save){try{localStorage.setItem('snp-theme',mode)}catch(error){/* Theme still works for this page view. */}}
+}
+syncTheme();
+themeButtons.forEach(button=>button.addEventListener('click',()=>{
+  body.classList.toggle('light');
+  syncTheme(true);
+}));
+
+const menuBtn=$('#menuBtn'),navLinks=$('#navLinks');
+function setMenuOpen(open){
+  navLinks.classList.toggle('open',open);
+  menuBtn.setAttribute('aria-expanded',String(open));
+  menuBtn.setAttribute('aria-label',open?'Close navigation':'Open navigation');
+}
+menuBtn.addEventListener('click',()=>setMenuOpen(!navLinks.classList.contains('open')));
+navLinks.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>setMenuOpen(false)));
+document.addEventListener('pointerdown',event=>{
+  if(window.innerWidth<=680 && navLinks.classList.contains('open') &&
+     !navLinks.contains(event.target) && !menuBtn.contains(event.target)){
+    setMenuOpen(false);
+  }
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape')setMenuOpen(false);
+});
 
 function tick(){$('#liveClock').textContent=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date())}tick();setInterval(tick,1000);
-$('#paletteBtn').onclick=()=>{const hue=Math.floor(Math.random()*360),color=`hsl(${hue} 82% 62%)`;$('#paletteBtn').textContent=color;navigator.clipboard?.writeText(color).then(()=>toast(`${color} copied`)).catch(()=>toast(color));};
-let reactionTimer=null,reactionReady=false;$('#reactionBtn').onclick=()=>{const b=$('#reactionBtn');if(reactionTimer){clearTimeout(reactionTimer);reactionTimer=null;reactionReady=false;b.textContent='Too soon';return}b.textContent='Wait...';reactionTimer=setTimeout(()=>{reactionReady=true;reactionTimer=null;b.textContent='CLICK!';const t=performance.now();b.onclick=()=>{if(!reactionReady)return;b.textContent=Math.round(performance.now()-t)+' ms';reactionReady=false;setTimeout(()=>b.textContent='Again',900)}},800+Math.random()*1600)};
+$('#paletteBtn').onclick=()=>{
+  const hue=Math.floor(Math.random()*360);
+  const color=`hsl(${hue} 82% 62%)`;
+  $('#paletteBtn').textContent=color;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(color).then(()=>toast(`${color} copied`)).catch(()=>toast(`Color: ${color}`));
+  }else{
+    toast(`Color: ${color}`);
+  }
+};
+let reactionTimer=null,reactionReady=false,reactionStartedAt=0;
+$('#reactionBtn').addEventListener('click',()=>{
+  const button=$('#reactionBtn');
+  if(reactionReady){
+    const elapsed=Math.round(performance.now()-reactionStartedAt);
+    reactionReady=false;
+    button.classList.remove('ready');
+    button.textContent=elapsed+' ms · Again';
+    return;
+  }
+  if(reactionTimer){
+    clearTimeout(reactionTimer);
+    reactionTimer=null;
+    button.textContent='Too soon · Try again';
+    return;
+  }
+  button.textContent='Wait for the signal…';
+  reactionTimer=setTimeout(()=>{
+    reactionTimer=null;
+    reactionReady=true;
+    reactionStartedAt=performance.now();
+    button.textContent='CLICK NOW!';
+    button.classList.add('ready');
+  },800+Math.random()*1600);
+});
 
 const scrollProgress=$('#scrollProgress');window.addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight;scrollProgress.style.width=(max>0?(scrollY/max)*100:0)+'%'},{passive:true});
 $('#randomProjectBtn').onclick=()=>{const r=repositories[Math.floor(Math.random()*repositories.length)];openDetails(r.name)};
