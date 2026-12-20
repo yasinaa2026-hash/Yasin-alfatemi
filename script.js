@@ -17,6 +17,18 @@ const repositories = [
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const grid=$('#projectGrid'),filters=$('#filters'),search=$('#search'),empty=$('#emptyState');
 let active='All';
+
+// Create the reveal observer before the first render() call.
+// Otherwise revealCards() can access this const while it is still in its temporal dead zone.
+const observer = typeof IntersectionObserver === 'function'
+  ? new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+        observer.unobserve(entry.target);
+      }
+    }), { threshold: 0.08 })
+  : null;
 $('#projectCount').textContent=repositories.length;
 $('#liveCount').textContent=repositories.filter(r=>r.live).length;
 const categories=['All',...new Set(repositories.map(r=>r.category))];
@@ -157,8 +169,22 @@ $('#clearSearch').onclick=()=>{search.value='';active='All';$$('.filter').forEac
 $$('.tech-row button').forEach(b=>b.onclick=()=>{search.value=b.dataset.skill;active='All';$$('.filter').forEach((x,i)=>x.classList.toggle('active',i===0));render();document.querySelector('#work').scrollIntoView({behavior:'smooth'});});
 $('#openPaletteFromLab').onclick=()=>openCommandPalette();
 
-const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)';observer.unobserve(e.target)}}),{threshold:.08});
-function revealCards(){$$('.project-card').forEach(card=>{if(card.dataset.revealed)return;card.dataset.revealed='1';card.style.opacity='0';card.style.transform='translateY(13px)';card.style.transition='opacity .45s ease,transform .45s ease';observer.observe(card)})}
+
+function revealCards(){
+  $('.project-card').forEach(card=>{
+    if(card.dataset.revealed) return;
+    card.dataset.revealed='1';
+    card.style.transition='opacity .45s ease,transform .45s ease';
+    if(!observer){
+      card.style.opacity='1';
+      card.style.transform='translateY(0)';
+      return;
+    }
+    card.style.opacity='0';
+    card.style.transform='translateY(13px)';
+    observer.observe(card);
+  });
+}
 
 const commandDialog=$('#commandDialog'),commandSearch=$('#commandSearch'),commandList=$('#commandList');
 const commands=[
