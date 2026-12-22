@@ -53,3 +53,30 @@
 @media(max-width:900px){.spx-grid{grid-template-columns:1fr 1fr}.spx-card:first-child{grid-column:span 2}.snp-focus-panel{inset:3% 2.5%;grid-template-columns:1fr}.snp-focus-side{display:none}.snp-focus-projects{grid-template-columns:1fr}}
 @media(max-width:650px){.spx-grid{grid-template-columns:1fr}.spx-card:first-child{grid-column:auto}.spx-card{min-height:135px}.spx-events{max-height:92px}.snp-preview-frame{height:220px}}
 @media(prefers-reduced-motion:reduce){.spx-card,.snp-cursor-ring,.project-card,.spotlight{transition:none!important;animation:none!important}.snp-focus-overlay{transition:none!important}}
+
+
+/* Subtle animated particle network behind the portfolio content. */
+.snp-particle-canvas{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  display:block;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  opacity:.68;
+  contain:strict;
+}
+body>.top-greeting,
+body>main,
+body>.footer{
+  position:relative;
+  z-index:1;
+}
+.light .snp-particle-canvas{opacity:.52}
+@media(max-width:680px){
+  .snp-particle-canvas{opacity:.43}
+}
+@media(prefers-reduced-motion:reduce){
+  .snp-particle-canvas{display:none}
+}
